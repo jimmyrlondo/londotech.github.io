@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Ooma Quote Builder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231b467f'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Georgia,serif' fill='%23fffdf8' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>body { visibility: hidden; }</style>
+<script type="module" src="/assets/js/sso-gate.js"></script>
+<style>
+  :root {
+    --paper: #fffdf8;
+    --panel: #f7f3ea;
+    --panel-2: #efe8da;
+    --border: #ddd3c0;
+    --ink: #211c15;
+    --ink-soft: #6b6153;
+    --blue: #1b467f;
+    --blue-dark: #14345f;
+    --blue-tint: #eef3f9;
+    --green: #15803d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 36px 20px 64px;
+  }
+  h1, h2 { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+  header.page {
+    max-width: 980px;
+    margin: 0 auto 28px;
+  }
+  header.page .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); font-weight: 600; margin: 0 0 6px; }
+  header.page h1 { font-size: 28px; }
+  header.page p { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
+
+  .layout {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .card + .card { margin-top: 16px; }
+  .card h2 { font-size: 18px; margin-bottom: 14px; }
+
+  label.field { display: block; margin-bottom: 14px; }
+  label.field span.lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; font: inherit; font-size: 15px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--paper); color: var(--ink);
+  }
+
+  .plan-list { display: flex; flex-direction: column; gap: 10px; }
+  .plan-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer;
+    background: var(--paper);
+  }
+  .plan-opt.selected { border-color: var(--blue); background: var(--blue-tint); }
+  .plan-opt .name { font-weight: 700; font-size: 15px; }
+  .plan-opt .note { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .plan-opt .price { font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+  .term-row { display: flex; gap: 10px; }
+  .term-opt {
+    flex: 1; text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 12px 10px; cursor: pointer;
+    background: var(--paper); font-size: 14px; font-weight: 600;
+  }
+  .term-opt.selected { border-color: var(--blue); background: var(--blue-tint); color: var(--blue-dark); }
+  .term-opt .sub { display: block; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+  .hw-box { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; font-size: 13.5px; color: var(--ink-soft); }
+  .hw-box.active { border-style: solid; border-color: var(--blue); background: var(--blue-tint); color: var(--ink); }
+  .hw-box label { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .hw-box input[type="checkbox"] { width: 16px; height: 16px; }
+  .hw-box .qty { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+  .hw-box .qty input { width: 80px; }
+
+  .summary-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; font-size: 14px; }
+  .summary-row.total { border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 800; }
+  .summary-row .amt { font-weight: 700; }
+  .summary-note { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+  .badge-free { display: inline-block; font-size: 11px; font-weight: 700; color: var(--green); background: #eafaf0; border-radius: 999px; padding: 2px 9px; margin-left: 6px; }
+
+  .print-btn {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; width: 100%; justify-content: center;
+    background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 12px; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer;
+  }
+  .print-btn:hover { background: var(--blue-dark); }
+
+  @media print {
+    body { padding: 0; background: #fff; }
+    .no-print { display: none !important; }
+    .layout { grid-template-columns: 1fr; }
+    .card { border: none; padding: 0; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="page">
+    <p class="eyebrow">Londo Technologies &middot; Ooma Office Reseller</p>
+    <h1>Phone System Quote Builder</h1>
+    <p>Build a quote for an Ooma Office business phone system.</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>Customer</h2>
+        <label class="field">
+          <span class="lbl">Business name</span>
+          <input type="text" id="f-business" placeholder="e.g. Sheppard Associates">
+        </label>
+        <label class="field">
+          <span class="lbl">Number of users / extensions</span>
+          <input type="number" id="f-users" min="1" value="1">
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Plan</h2>
+        <div class="plan-list" id="plan-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Contract term</h2>
+        <div class="term-row" id="term-row"></div>
+        <p class="summary-note" style="margin-top:10px;">Pricing is the same either way. A 3-year activation is what makes the desk phone below free.</p>
+      </div>
+
+      <div class="card">
+        <h2>Hardware</h2>
+        <div class="hw-box" id="hw-box">
+          <label><input type="checkbox" id="f-phone"> Yealink T31W desk phone <span class="badge-free" id="hw-free-badge">Free w/ 3-yr</span></label>
+          <div class="qty">
+            <span class="summary-note">Quantity:</span>
+            <input type="number" id="f-phone-qty" min="1" value="1">
+          </div>
+          <p class="summary-note" id="hw-note" style="margin-top:10px;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="summary-card">
+        <h2>Quote Summary</h2>
+        <div id="summary-body"></div>
+        <button type="button" class="print-btn no-print" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLANS = [
+      { id: 'essentials', name: 'Essentials', price: 19.95, note: 'Virtual receptionist, ring groups, mobile app, toll-free number, virtual fax.' },
+      { id: 'pro', name: 'Pro', price: 24.95, note: 'Everything in Essentials, plus desktop app, videoconferencing, call recording, voicemail transcription.' },
+      { id: 'proplus', name: 'Pro Plus', price: 29.95, note: 'Everything in Pro, plus call queuing, find me/follow me, CRM integration, hot desking.' }
+    ];
+    const TERMS = [
+      { id: 'month', name: 'Month-to-month', sub: 'No commitment' },
+      { id: '3yr', name: '3-year activation', sub: 'Free Yealink T31W phone(s)' }
+    ];
+    const PHONE_NAME = 'Yealink T31W';
+
+    const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    let state = { plan: 'pro', term: '3yr' };
+
+    function renderPlans() {
+      document.getElementById('plan-list').innerHTML = PLANS.map((p) => `
+        <div class="plan-opt ${state.plan === p.id ? 'selected' : ''}" data-plan="${p.id}">
+          <div>
+            <div class="name">${p.name}</div>
+            <div class="note">${p.note}</div>
+          </div>
+          <div class="price">${money(p.price)}<span style="font-weight:400;font-size:12px;color:var(--ink-soft)">&nbsp;/user/mo</span></div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.plan-opt').forEach((el) => {
+        el.addEventListener('click', () => { state.plan = el.dataset.plan; renderAll(); });
+      });
+    }
+
+    function renderTerms() {
+      document.getElementById('term-row').innerHTML = TERMS.map((t) => `
+        <div class="term-opt ${state.term === t.id ? 'selected' : ''}" data-term="${t.id}">
+          ${t.name}
+          <span class="sub">${t.sub}</span>
+        </div>
+      `).join('');
+      document.querySelectorAll('.term-opt').forEach((el) => {
+        el.addEventListener('click', () => { state.term = el.dataset.term; renderAll(); });
+      });
+    }
+
+    function renderHardware() {
+      const box = document.getElementById('hw-box');
+      const is3yr = state.term === '3yr';
+      const checkbox = document.getElementById('f-phone');
+      const note = document.getElementById('hw-note');
+      const badge = document.getElementById('hw-free-badge');
+      box.classList.toggle('active', checkbox.checked);
+      badge.style.display = is3yr ? 'inline-block' : 'none';
+      if (!is3yr) {
+        checkbox.checked = false;
+        checkbox.disabled = true;
+        note.textContent = 'The free Yealink T31W is only available with a 3-year activation. Switch the contract term above to add it.';
+      } else {
+        checkbox.disabled = false;
+        note.textContent = 'Included free with a 3-year activation, one per quantity entered below.';
+      }
+    }
+
+    function renderSummary() {
+      const plan = PLANS.find((p) => p.id === state.plan);
+      const users = Math.max(1, parseInt(document.getElementById('f-users').value, 10) || 1);
+      const includePhones = document.getElementById('f-phone').checked;
+      const phoneQty = Math.max(1, parseInt(document.getElementById('f-phone-qty').value, 10) || 1);
+      const business = document.getElementById('f-business').value.trim();
+      const monthly = plan.price * users;
+
+      let rows = `
+        <div class="summary-row"><span>${business ? business + ' &middot; ' : ''}${plan.name} plan &times; ${users} user${users === 1 ? '' : 's'}</span><span class="amt">${money(monthly)}/mo</span></div>
+      `;
+      if (includePhones) {
+        rows += `<div class="summary-row"><span>${PHONE_NAME} &times; ${phoneQty}</span><span class="amt" style="color:var(--green)">Free</span></div>`;
+      }
+      rows += `<div class="summary-row"><span>Personalized greeting &amp; hold music recording</span><span class="amt" style="color:var(--green)">Free <span class="summary-note">($300 value)</span></span></div>`;
+      rows += `<div class="summary-row total"><span>Total due monthly</span><span class="amt">${money(monthly)}</span></div>`;
+      rows += `<p class="summary-note">Taxes &amp; fees not included. ${state.term === '3yr' ? '3-year activation required for the free hardware above.' : 'Month-to-month, no term commitment.'}</p>`;
+
+      document.getElementById('summary-body').innerHTML = rows;
+    }
+
+    function renderAll() {
+      renderPlans();
+      renderTerms();
+      renderHardware();
+      renderSummary();
+    }
+
+    ['f-users', 'f-business', 'f-phone-qty'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderSummary);
+    });
+    document.getElementById('f-phone').addEventListener('change', renderSummary);
+
+    renderAll();
+  </script>
+</body>
+</html>
