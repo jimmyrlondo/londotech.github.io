@@ -57,5 +57,5 @@ onAuthStateChanged(auth, (user) => {
     bounceToAdmin();
     return;
   }
-  document.body.style.visibility = '';
+  document.body.style.visibility = 'visible';
 });
