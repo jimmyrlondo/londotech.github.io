@@ -57,7 +57,8 @@
   .card .hint { font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
   label.field { display: block; margin-bottom: 14px; }
   label.field span.lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
@@ -103,30 +104,38 @@
   <!-- COPIER -->
   <div class="card" id="panel-copier">
     <h2>Copier Deal</h2>
-    <p class="hint">A one-time sale. You earn a percentage of the profit margin on this deal, once.</p>
+    <p class="hint">A one-time sale. Your payout is a flat multiple of the monthly lease payment &mdash; the same regardless of the machine's actual cost.</p>
 
     <div class="rate-row">
-      Commission rate: <input type="number" id="c-rate" value="10" min="0" max="100" step="0.5"> %
-      <span>of profit margin (sale price minus your cost)</span>
+      <input type="number" id="c-mult" value="4" min="0" step="0.5"> &times; the monthly lease payment
     </div>
 
-    <div class="grid-2">
+    <div class="grid-3">
       <label class="field">
-        <span class="lbl">Sale price ($)</span>
-        <input type="number" id="c-price" min="0" step="1" placeholder="e.g. 4500">
+        <span class="lbl">Monthly lease price ($)</span>
+        <input type="number" id="c-price" min="0" step="1" placeholder="e.g. 100">
       </label>
       <label class="field">
-        <span class="lbl">Your cost ($)</span>
-        <input type="number" id="c-cost" min="0" step="1" placeholder="e.g. 3200">
+        <span class="lbl">Term</span>
+        <select id="c-term">
+          <option value="12">12 months</option>
+          <option value="24">24 months</option>
+          <option value="36">36 months</option>
+          <option value="39">39 months</option>
+          <option value="48">48 months</option>
+          <option value="60" selected>60 months</option>
+          <option value="63">63 months</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="lbl">Cost ($, for your records)</span>
+        <input type="number" id="c-cost" min="0" step="1" placeholder="optional">
       </label>
     </div>
 
     <div class="result">
-      <div class="line"><span>Sale price</span><span class="amt" id="c-out-price">$0.00</span></div>
-      <div class="line"><span>Your cost</span><span class="amt" id="c-out-cost">&minus;$0.00</span></div>
-      <div class="line"><span>Profit margin</span><span class="amt" id="c-out-margin">$0.00</span></div>
       <div class="line final"><span>You earn</span><span class="amt" id="c-out-earn">$0.00</span></div>
-      <p class="note">One-time payout on this sale. Placeholder rate, update it once the real figure is set.</p>
+      <p class="note">Paid once, when the deal closes. Term and cost are kept here for your own records; they don't change this payout.</p>
     </div>
   </div>
 
@@ -167,9 +176,6 @@
     </div>
 
     <div class="result">
-      <div class="line"><span>Monthly revenue</span><span class="amt" id="p-out-rev">$0.00</span></div>
-      <div class="line"><span>Your monthly cost</span><span class="amt" id="p-out-cost">&minus;$0.00</span></div>
-      <div class="line"><span>Monthly profit margin</span><span class="amt" id="p-out-margin">$0.00</span></div>
       <div class="line final"><span>You earn, every month</span><span class="amt" id="p-out-earn">$0.00</span></div>
       <p class="note">Keeps paying every month this customer stays active. Placeholder rate, update it once the real figure is set.</p>
 
@@ -198,15 +204,12 @@
     });
 
     function calcCopier() {
-      const rate = (parseFloat(document.getElementById('c-rate').value) || 0) / 100;
+      // Flat multiple of the monthly lease payment -- confirmed against a real deal
+      // ($100/mo -> $400 paid out, exactly 4x). Term and cost are kept on screen for
+      // Jimmy's own records only; they don't factor into this payout.
+      const mult = parseFloat(document.getElementById('c-mult').value) || 0;
       const price = parseFloat(document.getElementById('c-price').value) || 0;
-      const cost = parseFloat(document.getElementById('c-cost').value) || 0;
-      const margin = price - cost;
-      const earn = margin * rate;
-      document.getElementById('c-out-price').textContent = money(price);
-      document.getElementById('c-out-cost').textContent = `−${money(cost)}`;
-      document.getElementById('c-out-margin').textContent = money(margin);
-      document.getElementById('c-out-earn').textContent = money(earn);
+      document.getElementById('c-out-earn').textContent = money(price * mult);
     }
 
     function calcPhone() {
@@ -225,9 +228,6 @@
       const margin = revenue - cost;
       const earn = margin * rate;
 
-      document.getElementById('p-out-rev').textContent = money(revenue);
-      document.getElementById('p-out-cost').textContent = `−${money(cost)}`;
-      document.getElementById('p-out-margin').textContent = money(margin);
       document.getElementById('p-out-earn').textContent = `${money(earn)}/mo`;
 
       const spans = [
@@ -238,7 +238,7 @@
       `).join('');
     }
 
-    ['c-rate', 'c-price', 'c-cost'].forEach((id) => document.getElementById(id).addEventListener('input', calcCopier));
+    ['c-mult', 'c-price', 'c-term', 'c-cost'].forEach((id) => document.getElementById(id).addEventListener('input', calcCopier));
     ['p-rate', 'p-plan', 'p-users', 'p-custom-price', 'p-cost'].forEach((id) => document.getElementById(id).addEventListener('input', calcPhone));
 
     calcCopier();
