@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>8-Ball Earnings Calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23211c15'/%3E%3Ccircle cx='50' cy='48' r='22' fill='%23fffdf8'/%3E%3Ctext x='50' y='57' font-size='26' font-family='Georgia,serif' font-weight='700' fill='%23211c15' text-anchor='middle'%3E8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>body { visibility: hidden; }</style>
+<script type="module" src="/assets/js/sso-gate.js"></script>
+<style>
+  :root {
+    --paper: #fffdf8;
+    --panel: #f7f3ea;
+    --panel-2: #efe8da;
+    --border: #ddd3c0;
+    --ink: #211c15;
+    --ink-soft: #6b6153;
+    --blue: #1b467f;
+    --blue-dark: #14345f;
+    --blue-tint: #eef3f9;
+    --green: #15803d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 36px 20px 64px;
+  }
+  h1, h2 { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+  header.page { max-width: 760px; margin: 0 auto 24px; display: flex; align-items: center; gap: 14px; }
+  .ball {
+    width: 44px; height: 44px; border-radius: 999px; background: var(--ink); color: var(--paper);
+    display: flex; align-items: center; justify-content: center; font-family: "Newsreader", Georgia, serif;
+    font-weight: 700; font-size: 20px; flex-shrink: 0;
+  }
+  .ball::after { content: '8'; }
+  .ball .dot { width: 16px; height: 16px; border-radius: 999px; background: var(--paper); }
+  header.page h1 { font-size: 26px; }
+  header.page p { color: var(--ink-soft); font-size: 13.5px; margin: 2px 0 0; }
+
+  .tabs { max-width: 760px; margin: 0 auto 16px; display: flex; gap: 8px; }
+  .tab {
+    flex: 1; text-align: center; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel); font-weight: 700; font-size: 14.5px; cursor: pointer;
+  }
+  .tab.active { border-color: var(--blue); background: var(--blue-tint); color: var(--blue-dark); }
+  .tab .sub { display: block; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+  .card { max-width: 760px; margin: 0 auto 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .card h2 { font-size: 17px; margin-bottom: 4px; }
+  .card .hint { font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  label.field { display: block; margin-bottom: 14px; }
+  label.field span.lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+  input[type="number"], select {
+    width: 100%; font: inherit; font-size: 15px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--paper); color: var(--ink);
+  }
+
+  .rate-row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-soft); background: var(--panel-2); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+  .rate-row input { width: 80px; flex-shrink: 0; }
+  .rate-row strong { color: var(--ink); }
+
+  .result { background: var(--blue-tint); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .result .line { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+  .result .line.final { border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 12px; font-size: 19px; font-weight: 800; }
+  .result .line .amt { font-weight: 700; }
+  .result .note { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; }
+
+  .proj { margin-top: 14px; }
+  .proj table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .proj th, .proj td { text-align: right; padding: 7px 4px; }
+  .proj th:first-child, .proj td:first-child { text-align: left; }
+  .proj th { color: var(--ink-soft); font-weight: 600; border-bottom: 1px solid var(--border); }
+  .proj td { border-bottom: 1px solid var(--panel-2); }
+  .proj tr:last-child td { font-weight: 800; border-bottom: none; }
+</style>
+</head>
+<body>
+
+  <header class="page">
+    <div class="ball"></div>
+    <div>
+      <h1>8-Ball Earnings Calculator</h1>
+      <p>What a sale is actually worth to you, in your pocket.</p>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-mode="copier">Copier Sale <span class="sub">One-time</span></div>
+    <div class="tab" data-mode="phone">Phone System Sale <span class="sub">Monthly residual</span></div>
+  </div>
+
+  <!-- COPIER -->
+  <div class="card" id="panel-copier">
+    <h2>Copier Deal</h2>
+    <p class="hint">A one-time sale. You earn a percentage of the profit margin on this deal, once.</p>
+
+    <div class="rate-row">
+      Commission rate: <input type="number" id="c-rate" value="10" min="0" max="100" step="0.5"> %
+      <span>of profit margin (sale price minus your cost)</span>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="lbl">Sale price ($)</span>
+        <input type="number" id="c-price" min="0" step="1" placeholder="e.g. 4500">
+      </label>
+      <label class="field">
+        <span class="lbl">Your cost ($)</span>
+        <input type="number" id="c-cost" min="0" step="1" placeholder="e.g. 3200">
+      </label>
+    </div>
+
+    <div class="result">
+      <div class="line"><span>Sale price</span><span class="amt" id="c-out-price">$0.00</span></div>
+      <div class="line"><span>Your cost</span><span class="amt" id="c-out-cost">&minus;$0.00</span></div>
+      <div class="line"><span>Profit margin</span><span class="amt" id="c-out-margin">$0.00</span></div>
+      <div class="line final"><span>You earn</span><span class="amt" id="c-out-earn">$0.00</span></div>
+      <p class="note">One-time payout on this sale. Placeholder rate, update it once the real figure is set.</p>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="card" id="panel-phone" style="display:none">
+    <h2>Phone System Deal (Ooma)</h2>
+    <p class="hint">A residual: you earn a percentage of the monthly profit margin every month the customer stays, for as long as they stay.</p>
+
+    <div class="rate-row">
+      Residual rate: <input type="number" id="p-rate" value="10" min="0" max="100" step="0.5"> %
+      <span>of monthly profit margin, paid every month</span>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="lbl">Plan</span>
+        <select id="p-plan">
+          <option value="19.95">Essentials &middot; $19.95/user/mo</option>
+          <option value="24.95" selected>Pro &middot; $24.95/user/mo</option>
+          <option value="29.95">Pro Plus &middot; $29.95/user/mo</option>
+          <option value="custom">Custom price&hellip;</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="lbl">Number of users</span>
+        <input type="number" id="p-users" min="1" value="1">
+      </label>
+    </div>
+    <div class="grid-2">
+      <label class="field" id="p-custom-wrap" style="display:none">
+        <span class="lbl">Custom price per user ($/mo)</span>
+        <input type="number" id="p-custom-price" min="0" step="0.01">
+      </label>
+      <label class="field">
+        <span class="lbl">Your cost per user ($/mo)</span>
+        <input type="number" id="p-cost" min="0" step="0.01" placeholder="e.g. 12.00">
+      </label>
+    </div>
+
+    <div class="result">
+      <div class="line"><span>Monthly revenue</span><span class="amt" id="p-out-rev">$0.00</span></div>
+      <div class="line"><span>Your monthly cost</span><span class="amt" id="p-out-cost">&minus;$0.00</span></div>
+      <div class="line"><span>Monthly profit margin</span><span class="amt" id="p-out-margin">$0.00</span></div>
+      <div class="line final"><span>You earn, every month</span><span class="amt" id="p-out-earn">$0.00</span></div>
+      <p class="note">Keeps paying every month this customer stays active. Placeholder rate, update it once the real figure is set.</p>
+
+      <div class="proj">
+        <table>
+          <thead><tr><th>If the customer stays&hellip;</th><th>You've earned</th></tr></thead>
+          <tbody id="p-proj-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Placeholder commission rates -- Jimmy, update the number inputs' default
+    // "value" attributes above (c-rate, p-rate) once the real figures are set.
+    const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.mode;
+        document.getElementById('panel-copier').style.display = mode === 'copier' ? 'block' : 'none';
+        document.getElementById('panel-phone').style.display = mode === 'phone' ? 'block' : 'none';
+      });
+    });
+
+    function calcCopier() {
+      const rate = (parseFloat(document.getElementById('c-rate').value) || 0) / 100;
+      const price = parseFloat(document.getElementById('c-price').value) || 0;
+      const cost = parseFloat(document.getElementById('c-cost').value) || 0;
+      const margin = price - cost;
+      const earn = margin * rate;
+      document.getElementById('c-out-price').textContent = money(price);
+      document.getElementById('c-out-cost').textContent = `−${money(cost)}`;
+      document.getElementById('c-out-margin').textContent = money(margin);
+      document.getElementById('c-out-earn').textContent = money(earn);
+    }
+
+    function calcPhone() {
+      const rate = (parseFloat(document.getElementById('p-rate').value) || 0) / 100;
+      const planSel = document.getElementById('p-plan');
+      const isCustom = planSel.value === 'custom';
+      document.getElementById('p-custom-wrap').style.display = isCustom ? 'block' : 'none';
+      const pricePerUser = isCustom
+        ? (parseFloat(document.getElementById('p-custom-price').value) || 0)
+        : parseFloat(planSel.value);
+      const users = Math.max(1, parseInt(document.getElementById('p-users').value, 10) || 1);
+      const costPerUser = parseFloat(document.getElementById('p-cost').value) || 0;
+
+      const revenue = pricePerUser * users;
+      const cost = costPerUser * users;
+      const margin = revenue - cost;
+      const earn = margin * rate;
+
+      document.getElementById('p-out-rev').textContent = money(revenue);
+      document.getElementById('p-out-cost').textContent = `−${money(cost)}`;
+      document.getElementById('p-out-margin').textContent = money(margin);
+      document.getElementById('p-out-earn').textContent = `${money(earn)}/mo`;
+
+      const spans = [
+        ['6 months', 6], ['1 year', 12], ['2 years', 24], ['3 years', 36], ['5 years', 60]
+      ];
+      document.getElementById('p-proj-body').innerHTML = spans.map(([label, months]) => `
+        <tr><td>${label}</td><td>${money(earn * months)}</td></tr>
+      `).join('');
+    }
+
+    ['c-rate', 'c-price', 'c-cost'].forEach((id) => document.getElementById(id).addEventListener('input', calcCopier));
+    ['p-rate', 'p-plan', 'p-users', 'p-custom-price', 'p-cost'].forEach((id) => document.getElementById(id).addEventListener('input', calcPhone));
+
+    calcCopier();
+    calcPhone();
+  </script>
+</body>
+</html>
