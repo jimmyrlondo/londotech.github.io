@@ -12,5 +12,6 @@ Disallow: /encore-vocal-synth/
 Disallow: /encore-studio-preview/
 Disallow: /encore-studio/
 Disallow: /encore/
+Disallow: /encore-merch-table/
 
 Sitemap: https://www.londo.tech/sitemap.xml

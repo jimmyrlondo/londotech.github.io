@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENCORE. Merch Table</title>
+<meta name="description" content="Sell merch at your shows, give every fan a free download, and see the night's numbers. Works with no signal.">
+<meta name="theme-color" content="#111214">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Merch Table">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="top">
+    <div class="brand"><span class="logo">ENCORE.</span> <span class="product">Merch Table</span></div>
+    <button class="show-chip" data-action="go" data-view="setup" data-sub="shows" id="showChip">No show yet</button>
+  </header>
+  <main id="view" class="view" tabindex="-1"></main>
+  <nav class="tabs" aria-label="Sections">
+    <button data-action="go" data-view="sell" class="tab"><span class="ic" aria-hidden="true">$</span><span class="lbl">Sell</span></button>
+    <button data-action="go" data-view="board" class="tab"><span class="ic" aria-hidden="true">&#9638;</span><span class="lbl">Board</span></button>
+    <button data-action="go" data-view="report" class="tab"><span class="ic" aria-hidden="true">&#8721;</span><span class="lbl">Report</span></button>
+    <button data-action="go" data-view="setup" class="tab"><span class="ic" aria-hidden="true">&#9881;</span><span class="lbl">Setup</span></button>
+  </nav>
+</div>
+<div id="overlay" class="overlay" hidden></div>
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript>ENCORE. Merch Table needs JavaScript turned on.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
