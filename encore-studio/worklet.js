@@ -59,7 +59,7 @@ class EncoreMasterProcessor extends AudioWorkletProcessor {
     }
 
     if (++this.blocks % 8 === 0)
-      this.port.postMessage({ type: "meters", st: this.rt.get(0), m: this.rt.get(1), gr: this.rt.get(4), settling: this.rt.get(7) > 0.5 });
+      this.port.postMessage({ type: "meters", st: this.rt.get(0), m: this.rt.get(1), gr: this.rt.get(4), glue: Math.max(this.rt.get(14), this.rt.get(15), this.rt.get(16)), ds: this.rt.get(17), settling: this.rt.get(7) > 0.5 });
     return true;
   }
 }

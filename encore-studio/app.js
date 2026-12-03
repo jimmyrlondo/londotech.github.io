@@ -1,5 +1,61 @@
 import { loadFile } from "./load-progress.js";
 import { STYLES, TARGETS } from "./master-core.js";
+
+// ---------- the signal path: every stage of the master, lit while it works ----------
+// The engine's stages in order (MasterChain.h). Low cut and de-ess only run for vinyl and
+// cassette; the meters come from the worklet (glue, de-ess, limiter gain reduction, dB).
+const STAGES = [
+  { id: "lowcut", name: "Low cut", icon: '<path d="M3 18c4 0 5-12 9-12h9"/><path d="M3 21h18"/>' },
+  { id: "tone", name: "Tone", icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/>' },
+  { id: "glue", name: "Glue", icon: '<path d="M4 7h16M7 12h10M10 17h4"/>' },
+  { id: "warmth", name: "Warmth", icon: '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-5 1-8z"/>' },
+  { id: "width", name: "Width", icon: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/>' },
+  { id: "deess", name: "De-ess", icon: '<path d="M16 6.5c-1-1.5-2.6-2.5-4.5-2.5C9 4 7.5 5.5 7.5 7.5c0 4.5 9 3 9 8 0 2-1.8 3.5-4.5 3.5-2 0-3.8-1-4.8-2.5"/><path d="M4 4l16 16"/>' },
+  { id: "limiter", name: "Limiter", icon: '<path d="M3 6h18M3 18h18"/><path d="M5 12c2-5 4 5 7 0s5 5 7 0"/>' },
+];
+const MEDIA_FACTS = {
+  1: ["Lows mono below 150 Hz", "Rumble cut below 25 Hz", "S sounds tamed", "Lighter glue", "Peaks at -6 dB"],
+  2: ["Softer top end", "Rumble cut below 40 Hz", "Lows mono below 100 Hz", "S sounds tamed", "Peaks at -3 dB"],
+};
+function buildPath() {
+  $("path").innerHTML = STAGES.map((s) => `<div class="stage" id="st-${s.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg><b>${s.name}</b><small id="sv-${s.id}"></small><i></i></div>`).join("");
+}
+function refreshPath() {
+  if (!$("st-tone")) return;
+  const t = TARGETS[state.target], vinyl = t.medium === 1, tape = t.medium === 2;
+  const set = (id, on, text) => { $("st-" + id).classList.toggle("on", on); $("sv-" + id).textContent = text; };
+  set("lowcut", !!t.medium, vinyl ? "below 25 Hz" : tape ? "below 40 Hz" : "off");
+  set("tone", true, STYLES[state.style].name);
+  set("glue", true, "");
+  set("warmth", !tape, tape ? "off for tape" : vinyl ? "light" : "on");
+  set("width", true, vinyl ? "mono < 150 Hz" : tape ? "mono < 100 Hz" : "mono lows");
+  set("deess", !!t.medium, t.medium ? "" : "off");
+  set("limiter", true, `${t.ceiling} dB`);
+}
+function meterPath(m) {
+  const show = (id, db, full) => {
+    const el = $("st-" + id); if (!el) return;
+    const v = Math.max(0, Math.abs(db || 0));
+    el.style.setProperty("--gr", `${Math.min(100, (v / full) * 100)}%`);
+    el.classList.toggle("busy", v > 0.3);
+    if (id !== "deess" || TARGETS[state.target].medium) $("sv-" + id).textContent = v > 0.05 ? `-${v.toFixed(1)} dB` : (id === "limiter" ? `${TARGETS[state.target].ceiling} dB` : "");
+  };
+  show("glue", m.glue, 6);
+  if (TARGETS[state.target].medium) show("deess", m.ds, 8);
+  show("limiter", m.gr, 8);
+}
+
+const ICONS = {
+  Soundcheck: '<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg>',
+  Pit: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M12 7h.01M16 7h.01"/></svg>',
+  Spotlight: '<svg viewBox="0 0 24 24"><path d="M9 3h6l-1 5h-4z"/><path d="M10 8 5 21h14L14 8"/></svg>',
+  Lamplight: '<svg viewBox="0 0 24 24"><path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/></svg>',
+  Streaming: '<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg>',
+  Radio: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 9l10-6M7 15h4M16 15h.01"/></svg>',
+  Club: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.5"/></svg>',
+  Vinyl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 0-6 6"/></svg>',
+  Cassette: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><path d="M10 11h4M6 19l2-4h8l2 4"/></svg>',
+};
 import { PLATFORMS, DEVICES, platformGain } from "./streaming.js";
 import { wavFile, id3, fileName } from "./tags.js";
 import { fillGenreSelect } from "./genres.js";
@@ -145,8 +201,10 @@ function onWorker(e) {
 // ---------- settings ----------
 function settings() {
   // Low / Mid / High drive the engine's own broad EQ (160 Hz shelf, 1.2 kHz, 5 kHz shelf)
+  const dest = TARGETS[state.target];
   return { style: state.style, intensity: state.intensity,
-           targetLufs: state.refMatch ? state.refTargetLufs : TARGETS[state.target].lufs,
+           targetLufs: state.refMatch ? state.refTargetLufs : dest.lufs,
+           ceilingDb: dest.ceiling, medium: dest.medium,
            eq: { ...state.eq },
            refTone: state.refMatch ? state.refTone : [0, 0, 0, 0, 0],
            glue: state.refMatch ? state.refGlue : 0.5 };
@@ -154,6 +212,7 @@ function settings() {
 function sendSettings() {
   node?.port.postMessage({ type: "settings", settings: settings() });
   $("targetLufs").textContent = `${settings().targetLufs.toFixed(1)} LUFS${state.refMatch ? " (ref)" : ""}`;
+  $("ceilingTxt").textContent = `${TARGETS[state.target].ceiling.toFixed(1)} dBTP`;
   sendMatch();
 }
 // A/B levels. Normally the original is matched to the master's loudness.
@@ -221,19 +280,22 @@ function buildDevices() {
 
 function buildButtons() {
   const styles = $("styles");
-  STYLES.slice(0, 4).forEach((s, i) => { // only the styles fitted to measurements
+  STYLES.slice(0, 4).forEach((s, i) => { // only the sounds fitted to measurements
     const b = document.createElement("button");
-    b.textContent = s.name;
+    b.className = "sound"; b.setAttribute("role", "radio"); b.title = s.blurb;
+    b.innerHTML = `<span class="ic">${ICONS[s.name] || ""}</span><b>${s.name}</b><small>${s.line}</small>`;
     b.addEventListener("click", () => { state.style = i; refreshButtons(); sendSettings(); relearn(); });
     styles.appendChild(b);
   });
   const targets = $("targets");
   TARGETS.forEach((t, i) => {
     const b = document.createElement("button");
-    b.innerHTML = `${t.name}<br><small style="opacity:.75">${t.lufs} LUFS</small>`;
+    b.className = "dest"; b.setAttribute("role", "radio"); b.title = t.blurb;
+    b.innerHTML = `<span class="ic">${ICONS[t.name] || ""}</span><span class="tx"><b>${t.name}</b><small>${t.lufs} LUFS</small></span>`;
     b.addEventListener("click", () => { state.target = i; if (state.refMatch) unmatch(); refreshButtons(); sendSettings(); relearn(); });
     targets.appendChild(b);
   });
+  buildPath();
   const inten = $("intensity");
   inten.addEventListener("input", () => {
     state.intensity = inten.value / 100;
@@ -260,10 +322,16 @@ function buildButtons() {
 }
 
 function refreshButtons() {
-  [...$("styles").children].forEach((b, i) => { b.classList.toggle("on", i === state.style); b.setAttribute("aria-pressed", i === state.style); });
-  [...$("targets").children].forEach((b, i) => { const on = !state.refMatch && i === state.target; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-  $("blurb").textContent = STYLES[state.style].blurb;
+  [...$("styles").children].forEach((b, i) => { b.classList.toggle("on", i === state.style); b.setAttribute("aria-checked", i === state.style); });
+  [...$("targets").children].forEach((b, i) => { const on = !state.refMatch && i === state.target; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  const t = TARGETS[state.target];
+  // the format's details show live in the signal path above; the facts stay as the note's tooltip
+  $("destNote").textContent = `${t.blurb}.`;
+  $("destNote").title = (MEDIA_FACTS[t.medium] || []).join(", ");
+  refreshPath();
 }
+
+
 
 function setCompare(on) {
   node?.port.postMessage({ type: "compare", on });
@@ -674,6 +742,7 @@ function drawSpectrum() {
 function showMeters(m) {
   $("lufsNow").textContent = m.st > -70 ? m.st.toFixed(1) : "--";
   $("grBar").style.width = `${Math.min(100, (-m.gr / 12) * 100)}%`;
+  meterPath(m);
   if (m.settling && state.playing) status("Adjusting loudness for this style...");
 }
 function status(t) { $("status").textContent = t; }
@@ -702,7 +771,7 @@ function setupExport() {
 function exportMeta() {
   const v = (id) => $(id).value.trim();
   return { artist: v("expArtist"), title: v("expTitle"), album: v("expAlbum"), year: v("expYear"), genre: v("expGenre"),
-           track: v("expTrack"), isrc: v("expIsrc"), comment: `Mastered with ENCORE. Studio (${STYLES[state.style].name})` };
+           track: v("expTrack"), isrc: v("expIsrc"), comment: `Mastered with ENCORE. Studio (${STYLES[state.style].name}, for ${TARGETS[state.target].name.toLowerCase()})` };
 }
 
 function chosenFormats() {

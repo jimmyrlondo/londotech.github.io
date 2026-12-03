@@ -1,21 +1,27 @@
 // Shared JS around master.wasm, used by the web page, the AudioWorklet and
 // the Node test. Plain ES module, no dependencies.
 
+// The sounds, in the engine's order (the engine's own names stay for Basement Studio and the
+// plugin; the web tool names them for the venue).
 export const STYLES = [
-  { name: "Balanced", blurb: "Balanced tone and gentle glue for any mix" },
-  { name: "Heavy", blurb: "Punchy lows and forward mids for rock and punk" },
-  { name: "Bright", blurb: "Open, airy top end, light touch on dynamics" },
-  { name: "Warm", blurb: "Warm saturation and a rounded top" },
-  { name: "Gentle", blurb: "Barely there: light glue, keeps the dynamics" },
-  { name: "Wide", blurb: "Wide stereo and a touch of air and ambience" },
-  { name: "Arena", blurb: "Big, saturated and wide" },
-  { name: "Drive", blurb: "Energetic bass and bright highs" },
+  { name: "Soundcheck", line: "Clean and even", blurb: "Even and honest: a clean, balanced master for any mix" },
+  { name: "Pit", line: "Heavy and loud", blurb: "Heavy lows, carved mids and bite up top, for loud guitars" },
+  { name: "Spotlight", line: "Bright and open", blurb: "Bright and open: the vocal steps forward, the air opens up" },
+  { name: "Lamplight", line: "Warm and smooth", blurb: "Warm and smooth: rounded edges, a soft glow on top" },
+  { name: "Unplugged", line: "Barely touched", blurb: "Barely touched: keeps every quiet moment and every swell" },
+  { name: "Balcony", line: "Wide and roomy", blurb: "Wide and roomy, like hearing it from the best seat" },
+  { name: "Headliner", line: "Big and saturated", blurb: "Big, saturated and wide, built for the main stage" },
+  { name: "Encore", line: "High energy", blurb: "High energy: punchy bass, bright highs, one more song" },
 ];
 
+// Where it's going: how loud, how much room at the top, and for vinyl and cassette the
+// format's own handling in the engine (low cut, de-essing, mono bass, width limit, tone).
 export const TARGETS = [
-  { name: "Streaming", lufs: -14 },
-  { name: "Balanced", lufs: -11 },
-  { name: "Loud", lufs: -9 },
+  { name: "Streaming", lufs: -14, ceiling: -1, medium: 0, blurb: "Spotify, Apple Music, YouTube: -14 LUFS, what they turn songs to anyway" },
+  { name: "Radio", lufs: -11, ceiling: -1, medium: 0, blurb: "Louder, for playlists, radio and DJs: -11 LUFS" },
+  { name: "Club", lufs: -9, ceiling: -1, medium: 0, blurb: "As loud as it goes: -9 LUFS, for big systems and loud genres" },
+  { name: "Vinyl", lufs: -16, ceiling: -6, medium: 1, blurb: "For the cutting lathe: mono lows, tamed s sounds, no rumble, 6 dB of room for the cutting engineer" },
+  { name: "Cassette", lufs: -14, ceiling: -3, medium: 2, blurb: "For tape: a softer top, steady lows, no harsh edges, room at the top for the duplicator" },
 ];
 
 const BLOCK = 512;
@@ -42,6 +48,8 @@ function applySettings(x, h, s) {
   // the Low / Mid / High sliders: a broad EQ stage of its own (160 Hz shelf, 1.2 kHz, 5 kHz shelf)
   const e = s.eq ?? {};
   x.mc_user_eq?.(h, e.low ?? 0, e.mid ?? 0, e.high ?? 0);
+  // where it's going (0 digital, 1 vinyl, 2 cassette); an older engine without it ignores it
+  x.mc_medium?.(h, s.medium ?? 0);
 }
 
 export async function loadMaster(wasmBytesOrModule) {
