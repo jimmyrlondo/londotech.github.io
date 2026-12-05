@@ -50,12 +50,18 @@ function bounceToAdmin() {
   window.location.href = `${ADMIN_URL}?next=${encodeURIComponent(window.location.href)}`;
 }
 
+// Pages that need the signed-in user (e.g. to call an API with their ID token)
+// await window.londoSsoReady. It resolves only for a verified londo.tech user.
+let resolveReady;
+window.londoSsoReady = new Promise((resolve) => { resolveReady = resolve; });
+
 await consumeSsoTokenIfPresent();
 
 onAuthStateChanged(auth, (user) => {
-  if (!user || !isAllowedEmail(user.email)) {
+  if (!user || !user.emailVerified || !isAllowedEmail(user.email)) {
     bounceToAdmin();
     return;
   }
+  resolveReady(user);
   document.body.style.visibility = 'visible';
 });
