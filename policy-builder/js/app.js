@@ -1,6 +1,5 @@
 import { STEPS, emptyProfile, buildContext } from './schema.js';
 import { buildManual, evalExpr, getPath } from './engine.js';
-import { POLICIES } from '../content/index.js';
 import { esc, policyHtml, manualHtml } from './render-html.js';
 import { exportManualDocx, exportPolicyDocx, safeName } from './export-docx.js';
 import { fullProfile } from './samples.js';
@@ -391,4 +390,33 @@ function init() {
   render();
 }
 
-init();
+// ---- policy text -----------------------------------------------------------------
+// The policy library is the consultant's paid work, so it is NOT published with this
+// page. Once the person is signed in (assets/js/sso-gate.js), it is fetched from the
+// Londo Billing API, which only serves it to a verified @londo.tech account.
+// On localhost (development) it loads straight from ../content/.
+let POLICIES = [];
+const POLICY_API = 'https://londo-billing.web.app/api/policy-builder/policies.js';
+
+async function signedInUser() {
+  for (let i = 0; i < 300 && !window.londoSsoReady; i++) await new Promise(r => setTimeout(r, 50));
+  if (!window.londoSsoReady) throw new Error('Sign-in did not start');
+  return window.londoSsoReady;
+}
+
+async function loadPolicies() {
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    ({ POLICIES } = await import('../content/index.js'));
+    return;
+  }
+  const user = await signedInUser();
+  const res = await fetch(POLICY_API, { headers: { authorization: `Bearer ${await user.getIdToken()}` } });
+  if (!res.ok) throw new Error(`The policy library could not be loaded (HTTP ${res.status})`);
+  const url = URL.createObjectURL(new Blob([await res.text()], { type: 'text/javascript' }));
+  try { ({ POLICIES } = await import(url)); } finally { URL.revokeObjectURL(url); }
+}
+
+loadPolicies().then(init, (e) => {
+  console.error(e);
+  document.body.innerHTML = `<p style="font:16px system-ui;padding:40px;max-width:560px">${esc(e.message)}. Try reloading, or sign in again at <a href="https://admin.londo.tech/">admin.londo.tech</a>.</p>`;
+});
