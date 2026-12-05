@@ -17,7 +17,10 @@ service cloud.firestore {
     // live in code (assets/checklist-templates.js), not in this document,
     // so there's nothing sensitive in a client doc beyond name/track/status.
     match /clients/{clientId} {
-      allow read: if true;
+      // get (one client, by the ID in the share link) is public; list (every
+      // client at once) is admin-only, or anyone could pull the whole client list.
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
 
       // Login/password reference per client. Deliberately NOT public: the
